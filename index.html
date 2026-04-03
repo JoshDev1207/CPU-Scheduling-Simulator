@@ -93,6 +93,8 @@
 
     .process-table-wrap { overflow-x: auto; }
 
+    .result-table-wrap { overflow-x: auto; }
+
     table.input-table {
       width: 100%;
       border-collapse: collapse;
@@ -372,20 +374,22 @@
   <div class="gantt-wrap">
     <div class="gantt-container" id="gantt-container"></div>
   </div>
-  <table class="result-table">
-    <thead>
-      <tr>
-        <th>Job</th>
-        <th>Arrival Time</th>
-        <th>Burst Time</th>
-        <th id="pri-col-head" style="display:none">Priority</th>
-        <th>Finish Time</th>
-        <th>Turnaround Time</th>
-        <th>Waiting Time</th>
-      </tr>
-    </thead>
-    <tbody id="result-body"></tbody>
-  </table>
+  <div class="result-table-wrap">
+    <table class="result-table">
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Arrival Time</th>
+          <th>Burst Time</th>
+          <th id="pri-col-head" style="display:none">Priority</th>
+          <th>Finish Time</th>
+          <th>Turnaround Time</th>
+          <th>Waiting Time</th>
+        </tr>
+      </thead>
+      <tbody id="result-body"></tbody>
+    </table>
+  </div>
   <div style="text-align: center; margin-top: 20px;">
     <img src="freiren.png" alt="Frieren" style="max-width: 200px; height: auto; border-radius: 8px;">
   </div>
