@@ -142,8 +142,8 @@
     }
 
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: #4a90e2; color: #fff; }
-    .btn-primary:hover { background: #3578c8; }
+    .btn-primary { background: #000; color: #fff; }
+    .btn-primary:hover { background: #333; }
     .btn-secondary { background: #f0f0f0; color: #555; }
     .btn-secondary:hover { background: #e0e0e0; }
     .btn-danger { background: #fff0f0; color: #e05050; border: 1px solid #f0c0c0; }
@@ -178,7 +178,7 @@
       margin-bottom: 12px;
     }
 
-    .gantt-wrap { overflow-x: auto; padding-bottom: 8px; }
+    .gantt-wrap { overflow-x: auto; padding: 0 10px 8px 10px; }
 
     .gantt-container {
       display: inline-flex;
@@ -720,7 +720,7 @@
     container.appendChild(barsDiv);
     var timesDiv = document.createElement('div'); timesDiv.className = 'gantt-times';
     var first = document.createElement('span'); first.className='gantt-time-label';
-    first.style.marginLeft='0'; first.textContent=gantt[0].start;
+    first.style.marginLeft='0px'; first.textContent=gantt[0].start;
     timesDiv.appendChild(first);
     gantt.forEach(function(block) {
       var w = Math.max(MIN, Math.round(((block.end-block.start)/totalTime)*600));
