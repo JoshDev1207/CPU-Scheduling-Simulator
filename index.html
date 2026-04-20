@@ -7,12 +7,166 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── SPLASH SCREEN ── */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .splash-cpu {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin-bottom: 32px;
+    }
+    .splash-cpu-core {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #4a90e2, #2563eb);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: cpuPulse 2s ease-in-out infinite;
+      box-shadow: 0 0 0 0 rgba(74,144,226,0.5);
+    }
+    @keyframes cpuPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(74,144,226,0.5); transform: scale(1); }
+      50% { box-shadow: 0 0 0 20px rgba(74,144,226,0); transform: scale(1.04); }
+    }
+    .splash-cpu-inner {
+      width: 52px; height: 52px;
+      background: #1a1a2e;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      padding: 8px;
+    }
+    .splash-cpu-dot {
+      background: #4a90e2;
+      border-radius: 2px;
+      animation: dotBlink 1.5s ease-in-out infinite;
+    }
+    .splash-cpu-dot:nth-child(1) { animation-delay: 0s; }
+    .splash-cpu-dot:nth-child(2) { animation-delay: 0.15s; }
+    .splash-cpu-dot:nth-child(3) { animation-delay: 0.3s; }
+    .splash-cpu-dot:nth-child(4) { animation-delay: 0.45s; }
+    .splash-cpu-dot:nth-child(5) { animation-delay: 0.6s; }
+    .splash-cpu-dot:nth-child(6) { animation-delay: 0.75s; }
+    .splash-cpu-dot:nth-child(7) { animation-delay: 0.9s; }
+    .splash-cpu-dot:nth-child(8) { animation-delay: 1.05s; }
+    .splash-cpu-dot:nth-child(9) { animation-delay: 1.2s; }
+    @keyframes dotBlink {
+      0%,100% { background: #4a90e2; opacity: 0.3; }
+      50% { background: #7ec8f7; opacity: 1; }
+    }
+
+    /* CPU pins */
+    .splash-cpu-core::before,
+    .splash-cpu-core::after {
+      content: '';
+      position: absolute;
+      background: #4a90e2;
+    }
+    .splash-cpu-core::before {
+      width: 6px; height: 80px;
+      left: -10px; top: 10px;
+      border-radius: 3px;
+      box-shadow: 120px 0 0 #4a90e2;
+    }
+    .splash-cpu-core::after {
+      height: 6px; width: 80px;
+      top: -10px; left: 10px;
+      border-radius: 3px;
+      box-shadow: 0 120px 0 #4a90e2;
+    }
+
+    .splash-title {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      animation: fadeSlideUp 0.8s ease 0.3s both;
+    }
+    .splash-sub {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 1rem;
+      color: #000000;
+      margin-bottom: 40px;
+      animation: fadeSlideUp 0.8s ease 0.5s both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .splash-bar-wrap {
+      width: 220px;
+      height: 5px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      animation: fadeSlideUp 0.8s ease 0.7s both;
+    }
+    .splash-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4a90e2, #7ec8f7);
+      border-radius: 99px;
+      transition: width 0.1s linear;
+    }
+    .splash-loading-text {
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 0.75rem;
+      color: rgba(0,0,0,0.35);  
+      margin-top: 10px;
+      animation: fadeSlideUp 0.8s ease 0.8s both;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── PARTICLES ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: #4a90e2;
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleFloat linear infinite;
+    }
+    @keyframes particleFloat {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.4; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-20px) scale(1); opacity: 0; }
+    }
+
+    /* ── MAIN LAYOUT ── */
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: #f4f6f9;
       color: #333;
       min-height: 100vh;
       padding: 30px 20px;
+      position: relative;
     }
 
     h1 {
@@ -21,6 +175,11 @@
       font-weight: 700;
       color: #1a1a2e;
       margin-bottom: 4px;
+      animation: fadeSlideDown 0.6s ease both;
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
     .subtitle {
@@ -28,6 +187,7 @@
       font-size: 0.85rem;
       color: #888;
       margin-bottom: 28px;
+      animation: fadeSlideDown 0.6s ease 0.1s both;
     }
 
     .card {
@@ -39,7 +199,16 @@
       max-width: 750px;
       margin-left: auto;
       margin-right: auto;
+      position: relative;
+      z-index: 1;
+      animation: cardIn 0.5s ease both;
     }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(3) { animation-delay: 0.15s; }
+    .card:nth-child(4) { animation-delay: 0.25s; }
 
     .card h2 {
       font-size: 1rem;
@@ -50,6 +219,7 @@
       letter-spacing: 0.05em;
     }
 
+    /* ── ALGO BUTTONS ── */
     .algo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -66,21 +236,53 @@
       font-weight: 600;
       color: #555;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
       text-align: center;
       line-height: 1.3;
+      position: relative;
+      overflow: hidden;
     }
+    .algo-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #4a90e2;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+      z-index: 0;
+      border-radius: 6px;
+    }
+    .algo-btn span, .algo-btn > * { position: relative; z-index: 1; }
+    .algo-btn:hover { border-color: #4a90e2; color: #4a90e2; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,144,226,0.2); }
+    .algo-btn.active { border-color: #4a90e2; background: #4a90e2; color: #fff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(74,144,226,0.35); }
+    .algo-btn.active:hover { transform: translateY(-2px); }
 
-    .algo-btn:hover { border-color: #4a90e2; color: #4a90e2; }
-    .algo-btn.active { border-color: #4a90e2; background: #4a90e2; color: #fff; }
+    /* ripple */
+    .algo-btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0);
+      animation: rippleAnim 0.5s linear;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
 
     #rr-options {
       display: none;
       margin-top: 12px;
       align-items: center;
       gap: 10px;
+      animation: fadeIn 0.3s ease;
     }
-
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
     #rr-options label { font-size: 0.85rem; color: #555; font-weight: 600; }
 
     #quantum {
@@ -89,18 +291,19 @@
       border: 1px solid #ddd;
       border-radius: 6px;
       font-size: 0.85rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    #quantum:focus { outline: none; border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74,144,226,0.15); }
 
+    /* ── TABLE ── */
     .process-table-wrap { overflow-x: auto; }
-
-    .result-table-wrap { overflow-x: auto; }
+    .result-table-wrap  { overflow-x: auto; }
 
     table.input-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
     }
-
     table.input-table th {
       background: #f0f4fa;
       padding: 10px 12px;
@@ -109,7 +312,6 @@
       color: #555;
       border-bottom: 2px solid #e0e0e0;
     }
-
     table.input-table td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; }
 
     table.input-table input {
@@ -120,15 +322,42 @@
       font-size: 0.85rem;
       background: #fafafa;
       color: #333;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    table.input-table input:focus { outline: none; border-color: #4a90e2; background: #fff; box-shadow: 0 0 0 3px rgba(74,144,226,0.12); }
+    table.input-table input.input-error { border-color: #e05050 !important; background: #fff5f5 !important; animation: shake 0.35s ease; }
+    #quantum.input-error { border-color: #e05050 !important; background: #fff5f5 !important; animation: shake 0.35s ease; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-5px); }
+      40%      { transform: translateX(5px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
     }
 
-    table.input-table input:focus { outline: none; border-color: #4a90e2; background: #fff; }
-    table.input-table input.input-error { border-color: #e05050 !important; background: #fff5f5 !important; }
-    #quantum.input-error { border-color: #e05050 !important; background: #fff5f5 !important; }
+    /* inline validation hint */
+    .input-hint {
+      font-size: 0.72rem;
+      color: #e05050;
+      margin-top: 3px;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .input-hint.visible { display: block; }
 
     .pid-cell { font-weight: 600; color: #4a90e2; padding: 6px 12px; white-space: nowrap; }
 
+    /* ── ROW ADD/REMOVE ANIMATION ── */
+    .row-enter {
+      animation: rowSlideIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes rowSlideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ── BUTTONS ── */
     .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
     .btn {
@@ -138,18 +367,24 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
     }
-
-    .btn:active { transform: scale(0.97); }
+    .btn:active { transform: scale(0.95); }
     .btn-primary { background: #000; color: #fff; }
-    .btn-primary:hover { background: #333; }
+    .btn-primary:hover { background: #222; box-shadow: 0 4px 14px rgba(0,0,0,0.2); transform: translateY(-1px); }
     .btn-secondary { background: #f0f0f0; color: #555; }
-    .btn-secondary:hover { background: #e0e0e0; }
+    .btn-secondary:hover { background: #e0e0e0; transform: translateY(-1px); }
     .btn-danger { background: #fff0f0; color: #e05050; border: 1px solid #f0c0c0; }
-    .btn-danger:hover { background: #ffe0e0; }
+    .btn-danger:hover { background: #ffe0e0; transform: translateY(-1px); }
 
+    /* ── OUTPUT SECTION ── */
     #output-section { display: none; }
+    #output-section.visible {
+      display: block;
+      animation: cardIn 0.45s ease both;
+    }
 
     .output-header {
       display: flex;
@@ -157,7 +392,6 @@
       align-items: center;
       margin-bottom: 18px;
     }
-
     .output-header h2 { margin-bottom: 0; }
 
     .algo-badge {
@@ -168,8 +402,15 @@
       padding: 5px 12px;
       border-radius: 20px;
       letter-spacing: 0.04em;
+      transition: background 0.3s, color 0.3s;
+      animation: badgePop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes badgePop {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
     }
 
+    /* ── GANTT ── */
     .gantt-title {
       text-align: center;
       font-weight: 700;
@@ -177,7 +418,6 @@
       color: #333;
       margin-bottom: 12px;
     }
-
     .gantt-wrap { overflow-x: auto; padding: 0 10px 8px 10px; }
 
     .gantt-container {
@@ -205,15 +445,30 @@
       color: #1a1a2e;
       border-right: 1.5px solid #b0c4de;
       background: #dce8f8;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.15s;
       flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: ganttBlockIn 0.4s ease forwards;
+    }
+    .gantt-block::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.15s;
+    }
+    .gantt-block:hover::after { background: rgba(255,255,255,0.25); }
+    .gantt-block:last-child { border-right: none; }
+    .gantt-block:hover { transform: scaleY(1.06); z-index: 1; }
+
+    @keyframes ganttBlockIn {
+      from { opacity: 0; transform: scaleX(0.5); }
+      to   { opacity: 1; transform: scaleX(1); }
     }
 
-    .gantt-block:last-child { border-right: none; }
-    .gantt-block:hover { background: #c0d8f4; }
-
     .gantt-times { display: flex; margin-top: 4px; }
-
     .gantt-time-label {
       font-size: 0.75rem;
       color: #555;
@@ -221,13 +476,13 @@
       flex-shrink: 0;
     }
 
+    /* ── RESULT TABLE ── */
     table.result-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.88rem;
       margin-top: 20px;
     }
-
     table.result-table th {
       background: #f0f4fa;
       padding: 11px 14px;
@@ -236,9 +491,18 @@
       color: #555;
       border: 1px solid #e0e0e0;
     }
-
-    table.result-table td { padding: 10px 14px; border: 1px solid #eee; color: #333; }
+    table.result-table td { padding: 10px 14px; border: 1px solid #eee; color: #333; transition: background 0.15s; }
     table.result-table tr:hover td { background: #fafcff; }
+
+    table.result-table tbody tr {
+      opacity: 0;
+      animation: tableRowIn 0.35s ease forwards;
+    }
+
+    @keyframes tableRowIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
 
     .avg-row td {
       background: #f8f8f8;
@@ -247,6 +511,7 @@
       border-top: 2px solid #e0e0e0;
     }
 
+    /* ── ERROR ── */
     .error-msg {
       background: #fff0f0;
       border: 1px solid #f0c0c0;
@@ -257,71 +522,99 @@
       margin-top: 12px;
       display: none;
     }
-
+    .error-msg.visible {
+      display: block;
+      animation: errorBounceIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes errorBounceIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-6px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
     .error-msg .error-title { font-weight: 700; margin-bottom: 6px; }
     .error-msg ul { padding-left: 18px; }
     .error-msg ul li { margin-top: 3px; }
 
-    /* ── Floating Characters ── */
-    .floating-char {
-      position: fixed;
-      width: 80px;
-      height: 80px;
+    /* ── AUTO-SIMULATE INDICATOR ── */
+    .auto-sim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-top: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+    .auto-sim-dot {
+      width: 7px; height: 7px;
+      background: #4caf50;
       border-radius: 50%;
-      object-fit: cover;
-      cursor: pointer;
-      transition: transform 0.3s ease;
-      z-index: 1000;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+      animation: pulseDot 1.4s ease infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
     }
 
-    .floating-char:hover {
-      transform: scale(1.1) rotate(5deg);
+    /* ── TOOLTIP ── */
+    .gantt-tooltip {
+      position: fixed;
+      background: #1a1a2e;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 9000;
+      opacity: 0;
+      transition: opacity 0.2s;
+      white-space: nowrap;
     }
+    .gantt-tooltip.show { opacity: 1; }
 
-    .char-1 {
-      bottom: 20px;
-      right: 20px;
-      animation: float1 6s ease-in-out infinite;
+    /* ── LOADING SPINNER ── */
+    .sim-spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-left: 6px;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-primary.loading .sim-spinner { display: inline-block; }
+    .btn-primary.loading { pointer-events: none; opacity: 0.8; }
 
-    .char-2 {
-      bottom: 120px;
-      right: 100px;
-      animation: float2 8s ease-in-out infinite;
-    }
-
-    .char-3 {
-      bottom: 60px;
-      right: 180px;
-      animation: float3 7s ease-in-out infinite;
-    }
-
-    @keyframes float1 {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-20px) rotate(5deg); }
-    }
-
-    @keyframes float2 {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      33% { transform: translateY(-15px) rotate(-3deg); }
-      66% { transform: translateY(-10px) rotate(3deg); }
-    }
-
-    @keyframes float3 {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      25% { transform: translateY(-18px) rotate(2deg); }
-      75% { transform: translateY(-12px) rotate(-2deg); }
-    }
-
+    /* image */
+    .top-img { display: block; margin: 0 auto 1.5rem auto; max-width: 350px; height: auto; border-radius: 8px; }
   </style>
 </head>
 <body>
 
+<!-- ── SPLASH SCREEN ── -->
+<div id="splash">
+  <img src="https://media.giphy.com/media/aYQSXVlQXF7hgWvfri/giphy.gif" alt="Gojo" style="width:220px;height:220px;object-fit:contain;margin-bottom:32px;border-radius:12px;" />
+  <div class="splash-title">CPU Scheduling Simulator</div>
+  <div class="splash-sub">OS101 Final Project — All 6 Algorithms</div>
+</div>
+
+<!-- ── BACKGROUND PARTICLES ── -->
+<div id="particles"></div>
+
+<!-- ── TOOLTIP ── -->
+<div class="gantt-tooltip" id="gantt-tooltip"></div>
+
+<!-- ── MAIN CONTENT ── -->
 <h1>CPU Scheduling Simulator</h1>
 <p class="subtitle">OS101 Final Project &dash; All 6 Algorithms</p>
 
-<img src="gojo.png" alt="Gojo" style="display: block; margin: 0 auto 1.5rem auto; max-width: 350px; height: auto; border-radius: 8px;">
+<img src="gojo.png" alt="Gojo" class="top-img">
 
 <!-- Algorithm Selection -->
 <div class="card">
@@ -336,7 +629,7 @@
   </div>
   <div id="rr-options">
     <label for="quantum">Time Quantum:</label>
-    <input type="text" inputmode="numeric" id="quantum" placeholder="e.g. 4" />
+    <input type="text" inputmode="numeric" id="quantum" placeholder="e.g. 4" maxlength="4" />
   </div>
 </div>
 
@@ -358,7 +651,7 @@
   </div>
   <div id="error-msg" class="error-msg"></div>
   <div class="btn-row">
-    <button class="btn btn-primary" onclick="simulate()">&#9654; Simulate</button>
+    <button class="btn btn-primary" id="sim-btn" onclick="simulate()">&#9654; Simulate<span class="sim-spinner"></span></button>
     <button class="btn btn-secondary" onclick="addRow()">+ Add Process</button>
     <button class="btn btn-danger" onclick="removeRow()">&#8722; Remove Last</button>
   </div>
@@ -396,138 +689,284 @@
 </div>
 
 <script>
+  // ========================
+  //  SPLASH SCREEN
+  // ========================
+  (function() {
+  const DURATION = 3000;
+  setTimeout(function() { document.getElementById('splash').classList.add('hidden'); }, DURATION);
+})();
+
+  // ========================
+  //  PARTICLES
+  // ========================
+  (function() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.width = p.style.height = (Math.random() * 3 + 2) + 'px';
+      const dur = (Math.random() * 14 + 10) + 's';
+      const delay = (Math.random() * 10) + 's';
+      p.style.animation = `particleFloat ${dur} ${delay} linear infinite`;
+      p.style.opacity = Math.random() * 0.3 + 0.1;
+      container.appendChild(p);
+    }
+  })();
+
+  // ========================
+  //  RIPPLE EFFECT
+  // ========================
+  document.querySelectorAll('.algo-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      r.style.width = r.style.height = size + 'px';
+      r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      r.style.top  = (e.clientY - rect.top  - size / 2) + 'px';
+      btn.appendChild(r);
+      setTimeout(function() { r.remove(); }, 600);
+    });
+  });
+
+  // ========================
+  //  CORE LOGIC
+  // ========================
   const COLORS = ['#dce8f8','#d5f0e0','#fde8cc','#f5d5f5','#d5eeee','#fde0e0','#e8e8d5','#e0d5f5'];
   let selectedAlgo = 'FCFS';
 
-  // ---- Hide output ----
   function hideOutput() {
-    document.getElementById('output-section').style.display = 'none';
+    const el = document.getElementById('output-section');
+    el.classList.remove('visible');
+    el.style.display = 'none';
   }
 
   function hideError() {
     const el = document.getElementById('error-msg');
+    el.classList.remove('visible');
     el.style.display = 'none';
     el.innerHTML = '';
   }
 
   function clearInputErrors() {
-    document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+    document.querySelectorAll('.input-error').forEach(function(el) { el.classList.remove('input-error'); });
   }
 
-  // ---- Build rows ----
+  // ========================
+  //  INPUT VALIDATION — block letters & decimals on keydown
+  // ========================
+  function attachNumericOnly(input) {
+    input.addEventListener('keydown', function(e) {
+      // Allow: backspace, delete, tab, escape, enter, arrows, home, end
+      const allowed = ['Backspace','Delete','Tab','Escape','Enter','ArrowLeft','ArrowRight','Home','End'];
+      if (allowed.includes(e.key)) return;
+      // Allow ctrl+A, ctrl+C, ctrl+V, ctrl+X
+      if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].includes(e.key.toLowerCase())) return;
+      // Only allow digits 0-9
+      if (!/^\d$/.test(e.key)) {
+        e.preventDefault();
+        // shake the input to give feedback
+        input.classList.add('input-error');
+        setTimeout(function() { input.classList.remove('input-error'); }, 400);
+      }
+    });
+    // Also strip any non-digit on paste
+    input.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData('text');
+      const digits = pasted.replace(/\D/g, '');
+      const start = input.selectionStart, end = input.selectionEnd;
+      input.value = input.value.slice(0, start) + digits + input.value.slice(end);
+    });
+    // Strip on input (final guard)
+    input.addEventListener('input', function() {
+      const prev = input.value;
+      input.value = input.value.replace(/[^0-9]/g, '');
+      // auto-simulate if value changed and valid
+      if (input.value !== prev) {
+        tryAutoSimulate();
+      }
+    });
+  }
+
+  // ========================
+  //  BUILD ROWS
+  // ========================
   function initTable() {
     const tbody = document.getElementById('process-body');
     tbody.innerHTML = '';
-    for (let i = 0; i < 5; i++) addRow();
+    for (let i = 0; i < 5; i++) addRow(false);
   }
 
-  function addRow() {
+  function addRow(animate) {
+    if (animate === undefined) animate = true;
     const tbody = document.getElementById('process-body');
     const i = tbody.rows.length;
     const pid = 'P' + (i + 1);
     const showPri = ['Priority','PriorityRR'].includes(selectedAlgo) ? '' : 'none';
     const row = document.createElement('tr');
+    if (animate) row.classList.add('row-enter');
     row.innerHTML =
       '<td class="pid-cell">' + pid + '</td>' +
-      '<td><input type="text" inputmode="numeric" placeholder="e.g. 0" class="at-input" /></td>' +
-      '<td><input type="text" inputmode="numeric" placeholder="e.g. 5" class="bt-input" /></td>' +
-      '<td class="pri-cell" style="display:' + showPri + '"><input type="text" inputmode="numeric" placeholder="e.g. 1" class="pri-input" /></td>';
+      '<td><input type="text" inputmode="numeric" placeholder="e.g. 0" class="at-input" maxlength="5" /></td>' +
+      '<td><input type="text" inputmode="numeric" placeholder="e.g. 5" class="bt-input" maxlength="5" /></td>' +
+      '<td class="pri-cell" style="display:' + showPri + '"><input type="text" inputmode="numeric" placeholder="e.g. 1" class="pri-input" maxlength="3" /></td>';
+
     row.querySelectorAll('input').forEach(function(inp) {
-      inp.addEventListener('input', function() { hideOutput(); hideError(); clearInputErrors(); });
+      attachNumericOnly(inp);
+      inp.addEventListener('input', function() {
+        hideError();
+        clearInputErrors();
+        tryAutoSimulate();
+      });
     });
     tbody.appendChild(row);
-    hideOutput();
+    if (animate) hideOutput();
   }
 
   function removeRow() {
     const tbody = document.getElementById('process-body');
     if (tbody.rows.length > 1) {
-      tbody.deleteRow(tbody.rows.length - 1);
-      hideOutput();
-      hideError();
+      const lastRow = tbody.rows[tbody.rows.length - 1];
+      lastRow.style.animation = 'rowSlideIn 0.25s ease reverse both';
+      setTimeout(function() {
+        if (tbody.rows.length > 1) tbody.deleteRow(tbody.rows.length - 1);
+        hideOutput();
+        hideError();
+        tryAutoSimulate();
+      }, 220);
     }
   }
 
-  // ---- Algorithm buttons ----
+  // ========================
+  //  AUTO-SIMULATE
+  // ========================
+  let autoSimTimer = null;
+  function tryAutoSimulate() {
+    // Debounce 600ms
+    clearTimeout(autoSimTimer);
+    autoSimTimer = setTimeout(function() {
+      // Check if all fields are filled
+      const rows = document.querySelectorAll('#process-body tr');
+      if (rows.length === 0) return;
+      let allFilled = true;
+      const needRR  = selectedAlgo === 'RR' || selectedAlgo === 'PriorityRR';
+      const needPri = selectedAlgo === 'Priority' || selectedAlgo === 'PriorityRR';
+      if (needRR) {
+        const q = document.getElementById('quantum').value.trim();
+        if (!q || !/^[1-9]\d*$/.test(q)) allFilled = false;
+      }
+      rows.forEach(function(row) {
+        const at = row.querySelector('.at-input').value.trim();
+        const bt = row.querySelector('.bt-input').value.trim();
+        if (!at || !bt || !/^\d+$/.test(at) || !/^[1-9]\d*$/.test(bt)) allFilled = false;
+        if (needPri) {
+          const pri = row.querySelector('.pri-input');
+          if (!pri || !pri.value.trim() || !/^[1-9]\d*$/.test(pri.value.trim())) allFilled = false;
+        }
+      });
+      if (allFilled) simulate(true);
+    }, 600);
+  }
+
+  // ========================
+  //  ALGORITHM BUTTONS
+  // ========================
   document.querySelectorAll('.algo-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
       document.querySelectorAll('.algo-btn').forEach(function(b) { b.classList.remove('active'); });
       btn.classList.add('active');
       selectedAlgo = btn.dataset.algo;
 
-      var showRR = selectedAlgo === 'RR' || selectedAlgo === 'PriorityRR';
-      document.getElementById('rr-options').style.display = showRR ? 'flex' : 'none';
+      const showRR  = selectedAlgo === 'RR' || selectedAlgo === 'PriorityRR';
+      const rrOpts  = document.getElementById('rr-options');
+      rrOpts.style.display = showRR ? 'flex' : 'none';
+      if (showRR) {
+        rrOpts.style.animation = 'none';
+        setTimeout(function() { rrOpts.style.animation = ''; }, 10);
+      }
 
-      var showPri = selectedAlgo === 'Priority' || selectedAlgo === 'PriorityRR';
+      const showPri = selectedAlgo === 'Priority' || selectedAlgo === 'PriorityRR';
       document.getElementById('priority-header').style.display = showPri ? '' : 'none';
       document.querySelectorAll('.pri-cell').forEach(function(c) { c.style.display = showPri ? '' : 'none'; });
 
-      hideOutput();
       hideError();
       clearInputErrors();
+
+      // Auto-simulate when algorithm changes
+      tryAutoSimulate();
     });
   });
 
-  document.getElementById('quantum').addEventListener('input', function() {
-    hideOutput(); hideError(); clearInputErrors();
+  // quantum validation — only digits
+  const quantumEl = document.getElementById('quantum');
+  attachNumericOnly(quantumEl);
+  quantumEl.addEventListener('input', function() {
+    hideError();
+    clearInputErrors();
+    tryAutoSimulate();
   });
 
-  // ---- Validation ----
+  // ========================
+  //  VALIDATION
+  // ========================
   function isNonNegInt(v) { return /^\d+$/.test(v.trim()); }
   function isPosInt(v)    { return /^[1-9]\d*$/.test(v.trim()); }
 
   function showError(lines) {
-    var el = document.getElementById('error-msg');
+    const el = document.getElementById('error-msg');
+    el.style.display = 'block';
     if (typeof lines === 'string') {
-      el.innerHTML = '<div class="error-title">Please fix the following:</div>' + lines;
+      el.innerHTML = '<div class="error-title">⚠ Please fix the following:</div>' + lines;
     } else {
-      el.innerHTML = '<div class="error-title">Please fix the following:</div><ul>' +
+      el.innerHTML = '<div class="error-title">⚠ Please fix the following:</div><ul>' +
         lines.map(function(l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
     }
-    el.style.display = 'block';
+    // Force reflow to re-trigger animation
+    el.classList.remove('visible');
+    void el.offsetWidth;
+    el.classList.add('visible');
   }
 
   function getAndValidate() {
     clearInputErrors();
     hideError();
 
-    var errors = [];
-    var rows = document.querySelectorAll('#process-body tr');
-    var needPri = selectedAlgo === 'Priority' || selectedAlgo === 'PriorityRR';
-    var needRR  = selectedAlgo === 'RR' || selectedAlgo === 'PriorityRR';
+    const errors = [];
+    const rows   = document.querySelectorAll('#process-body tr');
+    const needPri = selectedAlgo === 'Priority' || selectedAlgo === 'PriorityRR';
+    const needRR  = selectedAlgo === 'RR'       || selectedAlgo === 'PriorityRR';
 
-    if (rows.length === 0) {
-      showError(['Add at least one process.']);
-      return null;
-    }
+    if (rows.length === 0) { showError(['Add at least one process.']); return null; }
 
-    var q = null;
+    let q = null;
     if (needRR) {
-      var qInput = document.getElementById('quantum');
-      var qVal = qInput.value.trim();
+      const qInput = document.getElementById('quantum');
+      const qVal   = qInput.value.trim();
       if (qVal === '') {
         qInput.classList.add('input-error');
         errors.push('Time Quantum is required — enter a positive whole number.');
       } else if (!isPosInt(qVal)) {
         qInput.classList.add('input-error');
-        errors.push('Time Quantum must be a positive whole number (e.g. 4).');
+        errors.push('Time Quantum must be a positive whole number (e.g. 4). No decimals or letters.');
       } else {
         q = parseInt(qVal);
       }
     }
 
-    var procs = [];
-
+    const procs = [];
     rows.forEach(function(row, i) {
-      var pid = 'P' + (i + 1);
-      var atInput = row.querySelector('.at-input');
-      var btInput = row.querySelector('.bt-input');
-      var priInput = row.querySelector('.pri-input');
-
-      var atVal  = atInput.value.trim();
-      var btVal  = btInput.value.trim();
-      var priVal = priInput ? priInput.value.trim() : '1';
-      var rowOk  = true;
+      const pid      = 'P' + (i + 1);
+      const atInput  = row.querySelector('.at-input');
+      const btInput  = row.querySelector('.bt-input');
+      const priInput = row.querySelector('.pri-input');
+      const atVal    = atInput.value.trim();
+      const btVal    = btInput.value.trim();
+      const priVal   = priInput ? priInput.value.trim() : '1';
+      let rowOk      = true;
 
       if (atVal === '') {
         atInput.classList.add('input-error');
@@ -535,7 +974,7 @@
         rowOk = false;
       } else if (!isNonNegInt(atVal)) {
         atInput.classList.add('input-error');
-        errors.push(pid + ': Arrival Time must be a whole number (0 or more).');
+        errors.push(pid + ': Arrival Time must be a whole number (0 or more). No decimals or letters.');
         rowOk = false;
       }
 
@@ -545,7 +984,7 @@
         rowOk = false;
       } else if (!isPosInt(btVal)) {
         btInput.classList.add('input-error');
-        errors.push(pid + ': Burst Time must be a positive whole number (1 or more).');
+        errors.push(pid + ': Burst Time must be a positive whole number (1 or more). No decimals or letters.');
         rowOk = false;
       }
 
@@ -556,16 +995,16 @@
           rowOk = false;
         } else if (!isPosInt(priVal)) {
           priInput.classList.add('input-error');
-          errors.push(pid + ': Priority must be a positive whole number.');
+          errors.push(pid + ': Priority must be a positive whole number. No decimals or letters.');
           rowOk = false;
         }
       }
 
       if (rowOk) {
         procs.push({
-          id: pid,
-          at: parseInt(atVal),
-          bt: parseInt(btVal),
+          id:  pid,
+          at:  parseInt(atVal),
+          bt:  parseInt(btVal),
           pri: (needPri && priInput) ? parseInt(priVal) : 1
         });
       }
@@ -578,9 +1017,8 @@
   // ========================
   //  ALGORITHMS
   // ========================
-
   function merge(gantt) {
-    var m = [];
+    const m = [];
     gantt.forEach(function(b) {
       if (m.length && m[m.length-1].id === b.id && m[m.length-1].end === b.start)
         m[m.length-1].end = b.end;
@@ -590,82 +1028,25 @@
   }
 
   function fcfs(procs) {
-    var sorted = procs.slice().sort(function(a,b){ return a.at - b.at || a.id.localeCompare(b.id); });
-    var time = 0, gantt = [], results = [];
+    const sorted = procs.slice().sort(function(a,b){ return a.at-b.at||a.id.localeCompare(b.id); });
+    let time = 0; const gantt = [], results = [];
     sorted.forEach(function(p) {
       if (time < p.at) time = p.at;
-      var start = time; time += p.bt;
-      gantt.push({ id: p.id, start: start, end: time });
-      results.push({ id: p.id, at: p.at, bt: p.bt, pri: p.pri, ft: time, tat: time - p.at, wt: time - p.at - p.bt });
-    });
-    return { gantt: gantt, results: results };
-  }
-
-  function sjf(procs) {
-    var rem = procs.map(function(p){ return { id:p.id,at:p.at,bt:p.bt,pri:p.pri,done:false }; });
-    var time = 0, gantt = [], results = [], done = 0;
-    while (done < procs.length) {
-      var avail = rem.filter(function(p){ return !p.done && p.at <= time; });
-      if (!avail.length) { time = Math.min.apply(null, rem.filter(function(p){return !p.done;}).map(function(p){return p.at;})); continue; }
-      avail.sort(function(a,b){ return a.bt-b.bt||a.at-b.at; });
-      var p = avail[0]; var start = time; time += p.bt;
+      const start = time; time += p.bt;
       gantt.push({ id:p.id, start:start, end:time });
-      results.push({ id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:time,tat:time-p.at,wt:time-p.at-p.bt });
-      p.done = true; done++;
-    }
+      results.push({ id:p.id, at:p.at, bt:p.bt, pri:p.pri, ft:time, tat:time-p.at, wt:time-p.at-p.bt });
+    });
     return { gantt:gantt, results:results };
   }
 
-  function srtf(procs) {
-    var rem = procs.map(function(p){ return { id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0 }; });
-    var time = 0, raw = [], lastId = null, blockStart = 0;
-    var maxTime = Math.max.apply(null,procs.map(function(p){return p.at;})) + procs.reduce(function(s,p){return s+p.bt;},0);
-    while (time <= maxTime) {
-      var avail = rem.filter(function(p){ return p.at<=time&&p.remBt>0; });
-      if (!avail.length) {
-        var next = rem.filter(function(p){return p.remBt>0;});
-        if (!next.length) break;
-        if (lastId!==null){raw.push({id:lastId,start:blockStart,end:time});lastId=null;}
-        time = Math.min.apply(null,next.map(function(p){return p.at;})); continue;
-      }
-      avail.sort(function(a,b){return a.remBt-b.remBt||a.at-b.at;});
-      var p = avail[0];
-      if (p.id!==lastId){if(lastId!==null)raw.push({id:lastId,start:blockStart,end:time});blockStart=time;lastId=p.id;}
-      p.remBt--; time++;
-      if (p.remBt===0){p.ft=time;raw.push({id:p.id,start:blockStart,end:time});lastId=null;blockStart=time;}
-    }
-    var results = procs.map(function(p){
-      var r=rem.find(function(r){return r.id===p.id;});
-      return {id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};
-    });
-    return { gantt:merge(raw), results:results };
-  }
-
-  function roundRobin(procs, q) {
-    var rem = procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0,enqueued:false};});
-    rem.sort(function(a,b){return a.at-b.at;});
-    var queue=[], time=0, raw=[];
-    function enq(t){ rem.filter(function(p){return p.at<=t&&!p.enqueued&&p.remBt>0;}).forEach(function(p){queue.push(p);p.enqueued=true;}); }
-    enq(0);
-    if (!queue.length&&rem.length){time=rem[0].at;enq(time);}
-    while (queue.length) {
-      var p=queue.shift(); var exec=Math.min(p.remBt,q); var start=time; time+=exec; p.remBt-=exec;
-      raw.push({id:p.id,start:start,end:time}); enq(time);
-      if (p.remBt>0) queue.push(p); else p.ft=time;
-      if (!queue.length){var nx=rem.filter(function(p){return p.remBt>0;});if(nx.length){time=Math.min.apply(null,nx.map(function(p){return p.at;}));enq(time);}}
-    }
-    var results=procs.map(function(p){var r=rem.find(function(r){return r.id===p.id;});return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};});
-    return { gantt:merge(raw), results:results };
-  }
-
-  function priorityNP(procs) {
-    var rem=procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,done:false};});
-    var time=0,gantt=[],results=[],done=0;
-    while (done<procs.length) {
-      var avail=rem.filter(function(p){return !p.done&&p.at<=time;});
-      if (!avail.length){time=Math.min.apply(null,rem.filter(function(p){return !p.done;}).map(function(p){return p.at;}));continue;}
-      avail.sort(function(a,b){return a.pri-b.pri||a.at-b.at;});
-      var p=avail[0]; var start=time; time+=p.bt;
+  function sjf(procs) {
+    const rem = procs.map(function(p){ return { id:p.id,at:p.at,bt:p.bt,pri:p.pri,done:false }; });
+    let time=0; const gantt=[],results=[]; let done=0;
+    while (done < procs.length) {
+      const avail = rem.filter(function(p){ return !p.done&&p.at<=time; });
+      if (!avail.length){ time=Math.min.apply(null,rem.filter(function(p){return !p.done;}).map(function(p){return p.at;})); continue; }
+      avail.sort(function(a,b){ return a.bt-b.bt||a.at-b.at; });
+      const p=avail[0]; const start=time; time+=p.bt;
       gantt.push({id:p.id,start:start,end:time});
       results.push({id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:time,tat:time-p.at,wt:time-p.at-p.bt});
       p.done=true; done++;
@@ -673,122 +1054,209 @@
     return { gantt:gantt, results:results };
   }
 
-  function priorityRR(procs, q) {
-    var pris=[...new Set(procs.map(function(p){return p.pri;}))].sort(function(a,b){return a-b;});
-    var rem=procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0,enqueued:false};});
+  function srtf(procs) {
+    const rem=procs.map(function(p){ return {id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0}; });
+    let time=0; const raw=[]; let lastId=null, blockStart=0;
+    const maxTime=Math.max.apply(null,procs.map(function(p){return p.at;}))+procs.reduce(function(s,p){return s+p.bt;},0);
+    while (time<=maxTime) {
+      const avail=rem.filter(function(p){return p.at<=time&&p.remBt>0;});
+      if (!avail.length){
+        const next=rem.filter(function(p){return p.remBt>0;});
+        if (!next.length) break;
+        if (lastId!==null){raw.push({id:lastId,start:blockStart,end:time});lastId=null;}
+        time=Math.min.apply(null,next.map(function(p){return p.at;})); continue;
+      }
+      avail.sort(function(a,b){return a.remBt-b.remBt||a.at-b.at;});
+      const p=avail[0];
+      if (p.id!==lastId){if(lastId!==null)raw.push({id:lastId,start:blockStart,end:time});blockStart=time;lastId=p.id;}
+      p.remBt--; time++;
+      if (p.remBt===0){p.ft=time;raw.push({id:p.id,start:blockStart,end:time});lastId=null;blockStart=time;}
+    }
+    const results=procs.map(function(p){
+      const r=rem.find(function(r){return r.id===p.id;});
+      return {id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};
+    });
+    return { gantt:merge(raw), results:results };
+  }
+
+  function roundRobin(procs,q) {
+    const rem=procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0,enqueued:false};});
     rem.sort(function(a,b){return a.at-b.at;});
-    var queues={}; pris.forEach(function(p){queues[p]=[];});
-    var time=0, raw=[];
+    const queue=[]; let time=0; const raw=[];
+    function enq(t){ rem.filter(function(p){return p.at<=t&&!p.enqueued&&p.remBt>0;}).forEach(function(p){queue.push(p);p.enqueued=true;}); }
+    enq(0);
+    if (!queue.length&&rem.length){time=rem[0].at;enq(time);}
+    while (queue.length) {
+      const p=queue.shift(); const exec=Math.min(p.remBt,q); const start=time; time+=exec; p.remBt-=exec;
+      raw.push({id:p.id,start:start,end:time}); enq(time);
+      if (p.remBt>0) queue.push(p); else p.ft=time;
+      if (!queue.length){const nx=rem.filter(function(p){return p.remBt>0;});if(nx.length){time=Math.min.apply(null,nx.map(function(p){return p.at;}));enq(time);}}
+    }
+    const results=procs.map(function(p){const r=rem.find(function(r){return r.id===p.id;});return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};});
+    return { gantt:merge(raw), results:results };
+  }
+
+  function priorityNP(procs) {
+    const rem=procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,done:false};});
+    let time=0; const gantt=[],results=[]; let done=0;
+    while (done<procs.length) {
+      const avail=rem.filter(function(p){return !p.done&&p.at<=time;});
+      if (!avail.length){time=Math.min.apply(null,rem.filter(function(p){return !p.done;}).map(function(p){return p.at;}));continue;}
+      avail.sort(function(a,b){return a.pri-b.pri||a.at-b.at;});
+      const p=avail[0]; const start=time; time+=p.bt;
+      gantt.push({id:p.id,start:start,end:time});
+      results.push({id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:time,tat:time-p.at,wt:time-p.at-p.bt});
+      p.done=true; done++;
+    }
+    return { gantt:gantt, results:results };
+  }
+
+  function priorityRR(procs,q) {
+    const pris=[...new Set(procs.map(function(p){return p.pri;}))].sort(function(a,b){return a-b;});
+    const rem=procs.map(function(p){return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,remBt:p.bt,ft:0,enqueued:false};});
+    rem.sort(function(a,b){return a.at-b.at;});
+    const queues={}; pris.forEach(function(p){queues[p]=[];});
+    let time=0; const raw=[];
     function enq(t){ rem.filter(function(p){return p.at<=t&&!p.enqueued&&p.remBt>0;}).forEach(function(p){queues[p.pri].push(p);p.enqueued=true;}); }
     enq(0);
     if (pris.every(function(p){return !queues[p].length;})&&rem.length){time=rem[0].at;enq(time);}
-    var maxIter=procs.reduce(function(s,p){return s+p.bt;},0)*2+100, iter=0;
+    let maxIter=procs.reduce(function(s,p){return s+p.bt;},0)*2+100,iter=0;
     while (rem.some(function(p){return p.remBt>0;})&&iter<maxIter) {
       iter++;
-      var cq=null;
-      for (var i=0;i<pris.length;i++){if(queues[pris[i]].length){cq=queues[pris[i]];break;}}
-      if (!cq){var nx=rem.filter(function(p){return p.remBt>0;});if(!nx.length)break;time=Math.min.apply(null,nx.map(function(p){return p.at;}));enq(time);continue;}
-      var p=cq.shift(); var exec=Math.min(p.remBt,q); var start=time; time+=exec; p.remBt-=exec;
+      let cq=null;
+      for (let i=0;i<pris.length;i++){if(queues[pris[i]].length){cq=queues[pris[i]];break;}}
+      if (!cq){const nx=rem.filter(function(p){return p.remBt>0;});if(!nx.length)break;time=Math.min.apply(null,nx.map(function(p){return p.at;}));enq(time);continue;}
+      const p=cq.shift(); const exec=Math.min(p.remBt,q); const start=time; time+=exec; p.remBt-=exec;
       raw.push({id:p.id,start:start,end:time}); enq(time);
       if (p.remBt>0) cq.push(p); else p.ft=time;
     }
-    var results=procs.map(function(p){var r=rem.find(function(r){return r.id===p.id;});return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};});
+    const results=procs.map(function(p){const r=rem.find(function(r){return r.id===p.id;});return{id:p.id,at:p.at,bt:p.bt,pri:p.pri,ft:r.ft,tat:r.ft-p.at,wt:r.ft-p.at-p.bt};});
     return { gantt:merge(raw), results:results };
   }
 
   // ========================
   //  RENDER
   // ========================
+  const tooltip = document.getElementById('gantt-tooltip');
 
   function renderGantt(gantt) {
-    var container = document.getElementById('gantt-container');
+    const container = document.getElementById('gantt-container');
     container.innerHTML = '';
-    var ids = []; gantt.forEach(function(b){if(ids.indexOf(b.id)<0)ids.push(b.id);});
-    var colorMap = {}; ids.forEach(function(id,i){colorMap[id]=COLORS[i%COLORS.length];});
-    var barsDiv = document.createElement('div'); barsDiv.className = 'gantt-bars';
-    var totalTime = gantt[gantt.length-1].end - gantt[0].start;
-    var MIN = 48;
-    gantt.forEach(function(block) {
-      var dur = block.end - block.start;
-      var w = Math.max(MIN, Math.round((dur/totalTime)*600));
-      var div = document.createElement('div'); div.className = 'gantt-block';
-      div.style.background = colorMap[block.id]; div.style.width = w+'px';
+    const ids = []; gantt.forEach(function(b){if(ids.indexOf(b.id)<0)ids.push(b.id);});
+    const colorMap = {}; ids.forEach(function(id,i){colorMap[id]=COLORS[i%COLORS.length];});
+    const barsDiv = document.createElement('div'); barsDiv.className = 'gantt-bars';
+    const totalTime = gantt[gantt.length-1].end - gantt[0].start;
+    const MIN = 48;
+    gantt.forEach(function(block, idx) {
+      const dur = block.end - block.start;
+      const w   = Math.max(MIN, Math.round((dur/totalTime)*600));
+      const div = document.createElement('div'); div.className = 'gantt-block';
+      div.style.background = colorMap[block.id];
+      div.style.width = w + 'px';
+      div.style.animationDelay = (idx * 0.04) + 's';
       div.textContent = block.id;
-      div.title = block.id+': '+block.start+' \u2192 '+block.end+' ('+dur+' units)';
+
+      // Tooltip
+      div.addEventListener('mousemove', function(e) {
+        tooltip.textContent = block.id + ': ' + block.start + ' → ' + block.end + ' (' + dur + ' units)';
+        tooltip.style.left = (e.clientX + 12) + 'px';
+        tooltip.style.top  = (e.clientY - 32) + 'px';
+        tooltip.classList.add('show');
+      });
+      div.addEventListener('mouseleave', function() { tooltip.classList.remove('show'); });
+
       barsDiv.appendChild(div);
     });
     container.appendChild(barsDiv);
-    var timesDiv = document.createElement('div'); timesDiv.className = 'gantt-times';
-    var first = document.createElement('span'); first.className='gantt-time-label';
-    first.style.marginLeft='0px'; first.textContent=gantt[0].start;
+
+    const timesDiv = document.createElement('div'); timesDiv.className = 'gantt-times';
+    const first = document.createElement('span'); first.className = 'gantt-time-label';
+    first.style.marginLeft = '0px'; first.textContent = gantt[0].start;
     timesDiv.appendChild(first);
     gantt.forEach(function(block) {
-      var w = Math.max(MIN, Math.round(((block.end-block.start)/totalTime)*600));
-      var lbl = document.createElement('span'); lbl.className='gantt-time-label';
-      lbl.style.marginLeft=(w-8)+'px'; lbl.textContent=block.end;
+      const w   = Math.max(MIN, Math.round(((block.end-block.start)/totalTime)*600));
+      const lbl = document.createElement('span'); lbl.className = 'gantt-time-label';
+      lbl.style.marginLeft = (w-8) + 'px'; lbl.textContent = block.end;
       timesDiv.appendChild(lbl);
     });
     container.appendChild(timesDiv);
   }
 
   function renderTable(results, showPri) {
-    var tbody = document.getElementById('result-body');
+    const tbody = document.getElementById('result-body');
     tbody.innerHTML = '';
     document.getElementById('pri-col-head').style.display = showPri ? '' : 'none';
-    var totalTAT=0, totalWT=0;
-    results.forEach(function(r) {
-      totalTAT+=r.tat; totalWT+=r.wt;
-      var row=document.createElement('tr');
-      var priCell = showPri ? '<td>'+r.pri+'</td>' : '';
-      row.innerHTML='<td><strong>'+r.id+'</strong></td><td>'+r.at+'</td><td>'+r.bt+'</td>'+priCell+'<td>'+r.ft+'</td><td>'+r.tat+'</td><td>'+r.wt+'</td>';
+    let totalTAT = 0, totalWT = 0;
+    results.forEach(function(r, idx) {
+      totalTAT += r.tat; totalWT += r.wt;
+      const row = document.createElement('tr');
+      row.style.animationDelay = (idx * 0.06) + 's';
+      const priCell = showPri ? '<td>' + r.pri + '</td>' : '';
+      row.innerHTML = '<td><strong>' + r.id + '</strong></td><td>' + r.at + '</td><td>' + r.bt + '</td>' + priCell + '<td>' + r.ft + '</td><td>' + r.tat + '</td><td>' + r.wt + '</td>';
       tbody.appendChild(row);
     });
-    var n=results.length;
-    var avg=document.createElement('tr'); avg.className='avg-row';
-    var priCell = showPri ? '<td></td>' : '';
-    avg.innerHTML='<td colspan="3" style="text-align:right;font-weight:600;color:#555">Average</td>'+priCell+'<td></td><td>'+totalTAT+' / '+n+' = '+(totalTAT/n).toFixed(2)+'</td><td>'+totalWT+' / '+n+' = '+(totalWT/n).toFixed(2)+'</td>';
+    const n = results.length;
+    const avg = document.createElement('tr'); avg.className = 'avg-row';
+    const priCell = showPri ? '<td></td>' : '';
+    avg.innerHTML = '<td colspan="3" style="text-align:right;font-weight:600;color:#555">Average</td>' + priCell + '<td></td><td>' + totalTAT + ' / ' + n + ' = ' + (totalTAT/n).toFixed(2) + '</td><td>' + totalWT + ' / ' + n + ' = ' + (totalWT/n).toFixed(2) + '</td>';
     tbody.appendChild(avg);
   }
 
   // ========================
   //  SIMULATE
   // ========================
-
-  function simulate() {
+  function simulate(silent) {
     hideError();
     clearInputErrors();
-    var validated = getAndValidate();
+    const validated = getAndValidate();
     if (!validated) return;
-    var procs = validated.procs, q = validated.q;
-    var result;
-    try {
-      if      (selectedAlgo==='FCFS')       result = fcfs(procs);
-      else if (selectedAlgo==='SJF')        result = sjf(procs);
-      else if (selectedAlgo==='SRTF')       result = srtf(procs);
-      else if (selectedAlgo==='RR')         result = roundRobin(procs,q);
-      else if (selectedAlgo==='Priority')   result = priorityNP(procs);
-      else if (selectedAlgo==='PriorityRR') result = priorityRR(procs,q);
-      else                                  result = fcfs(procs);
-    } catch(e) { showError('Simulation error: '+e.message); return; }
+    const procs = validated.procs, q = validated.q;
 
-    var names = { FCFS:'FCFS', SJF:'SJF', SRTF:'SRTF', RR:'Round Robin (q='+q+')', Priority:'Priority', PriorityRR:'Priority + RR (q='+q+')' };
-    document.getElementById('algo-badge').textContent = names[selectedAlgo];
-    var showPri = selectedAlgo==='Priority'||selectedAlgo==='PriorityRR';
-    renderGantt(result.gantt);
-    renderTable(result.results, showPri);
-    document.getElementById('output-section').style.display = 'block';
-    document.getElementById('output-section').scrollIntoView({ behavior:'smooth', block:'start' });
+    // Show loading state briefly
+    const simBtn = document.getElementById('sim-btn');
+    simBtn.classList.add('loading');
+
+    setTimeout(function() {
+      let result;
+      try {
+        if      (selectedAlgo==='FCFS')       result = fcfs(procs);
+        else if (selectedAlgo==='SJF')        result = sjf(procs);
+        else if (selectedAlgo==='SRTF')       result = srtf(procs);
+        else if (selectedAlgo==='RR')         result = roundRobin(procs,q);
+        else if (selectedAlgo==='Priority')   result = priorityNP(procs);
+        else if (selectedAlgo==='PriorityRR') result = priorityRR(procs,q);
+        else                                   result = fcfs(procs);
+      } catch(e) {
+        simBtn.classList.remove('loading');
+        showError('Simulation error: ' + e.message);
+        return;
+      }
+
+      simBtn.classList.remove('loading');
+
+      const names = { FCFS:'FCFS', SJF:'SJF', SRTF:'SRTF', RR:'Round Robin (q='+q+')', Priority:'Priority', PriorityRR:'Priority + RR (q='+q+')' };
+      document.getElementById('algo-badge').textContent = names[selectedAlgo];
+      document.getElementById('algo-badge').style.animation = 'none';
+      setTimeout(function() { document.getElementById('algo-badge').style.animation = ''; }, 10);
+
+      const showPri = selectedAlgo==='Priority' || selectedAlgo==='PriorityRR';
+      renderGantt(result.gantt);
+      renderTable(result.results, showPri);
+
+      const out = document.getElementById('output-section');
+      out.style.display = 'block';
+      out.classList.remove('visible');
+      void out.offsetWidth;
+      out.classList.add('visible');
+
+      if (!silent) {
+        out.scrollIntoView({ behavior:'smooth', block:'start' });
+      }
+    }, 80);
   }
 
   initTable();
-
-
 </script>
-
-<!-- Floating Anime Characters -->
-<img class="floating-char char-1" src="https://media.tenor.com/Yxdbf2YEQ2QAAAAM/gojo-satoru.gif" alt="Gojo" title="Gojo" />
-<img class="floating-char char-2" src="https://media.tenor.com/Rbj4ZzGGElkAAAAM/naruto-running.gif" alt="Naruto" title="Naruto" />
-<img class="floating-char char-3" src="https://media.tenor.com/hzrSgqzYfWYAAAAM/zero-two-darling.gif" alt="Zero Two" title="Zero Two" />
 
 </body>
 </html>
